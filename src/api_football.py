@@ -6,7 +6,7 @@ import time
 import requests
 
 from src.config import API_FOOTBALL_URL, API_FOOTBALL_KEY
-from logging_config import setup_logging
+from src.logging_config import setup_logging
 
 logger = logging.getLogger(__name__)
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "api_football"
@@ -113,10 +113,10 @@ def get_match(fixture_ids, season):
     logger.info("Начинаем загрузку матчей сезона %s", season)
     logger.info("Количество матчей для загрузки: %s", len(fixture_ids))
 
-    if not fixture_id:
+    if not fixture_ids:
         logger.warning("Список ID матчей пуст")
 
-    for fixture_id in fixture_id:
+    for fixture_id in fixture_ids:
         params = {
             "id": fixture_id
         }
