@@ -38,6 +38,7 @@ def get_api_football(params, file_path):
             headers=headers,
             timeout = 30
             )
+            time.sleep(7)
             response.raise_for_status()
             data = response.json()
             if data["errors"] or data["results"] == 0:
@@ -45,6 +46,9 @@ def get_api_football(params, file_path):
                     "Данные не получены %s",
                     data["errors"]
                 )
+                if "requests" in data["errors"]:
+                    logger.critical("Дневной лимит запросов исчерпан, останавливаю загрузку")
+                    raise RuntimeError("Дневной лимит запросов исчерпан")
                 return
             logger.info("GET-запрос выполнен успешно. HTTP-код: %s", response.status_code)
             break
@@ -99,7 +103,7 @@ def get_season(season):
         "season": season
     }
 
-    file_path = RAW_DIR / "season" / f"fixtures_{season}.json"
+    file_path = RAW_DIR / "seasons" / f"fixtures_{season}.json"
     data = get_api_football(params, file_path)
 
     if data is None:
@@ -122,6 +126,8 @@ def get_match(fixture_ids, season):
         }
 
         file_path = RAW_DIR / "matches" / f"match_{season}_{fixture_id}.json"
+        if file_path.exists():
+            continue
         logger.info("Загружаем матч с ID: %s", fixture_id)
         data = get_api_football(params, file_path)
 
@@ -132,7 +138,7 @@ def get_match(fixture_ids, season):
 
 def main():
     logger.info("Запуск API-запроса")
-    seasons = [2022, 2023, 2024]
+    seasons = [2022]
     try:
         for season in seasons:
             season_data = get_season(season)
