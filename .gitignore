@@ -1,0 +1,16 @@
+#Virtual environment
+venv/
+.venv/
+
+#Secrets
+.env
+
+#Python cashe
+__pycashe__/
+*.pyc
+
+#Logs
+*.log
+
+#Raw data
+data/raw/**/*.json
